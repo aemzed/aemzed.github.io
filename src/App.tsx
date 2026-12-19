@@ -1,111 +1,245 @@
-import { useEffect, useState } from 'react';
-import logo from './assets/logo-amz.png';
-import { COPY, type Lang } from './copy';
-import { EMAIL, PHONE, RESUME, STACK_MARQUEE } from './data';
-import { About, CaseStudy, Certifications, Process, Work } from './sections';
-import './scene';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { BOXES, CERTS, EDUCATION, JOBS, PROJECTS, SKILLS } from './data';
+import { INTRO, SAMPLES, answer, paint, type Row } from './terminal';
 
-const KEY = 'amz-portfolio-lang';
+const EMAIL = 'adityazunaidi115@gmail.com';
+const NAV = [['work', 'Projects'], ['code', 'Code'], ['experience', 'Experience'], ['skills', 'Skills'], ['certifications', 'Certifications'], ['contact', 'Contact']];
+const APBS_SYSTEMS = ['TPS', 'PTOS-M', 'PTOS-PK', 'PKK', 'TTL'];
 
-// ponytail: <yard-scene> is a custom element from scene.js — one declaration
-// beats wrapping a 130-line three.js scene in a React component.
-declare module 'react' {
-  namespace JSX {
-    interface IntrinsicElements {
-      'yard-scene': React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement>;
-    }
-  }
+type Pick = (lang: string) => void;
+
+function Box({ x, y, fill, name, ribs, lang, pick }: (typeof BOXES)[number] & { pick: Pick }) {
+  const ink = fill === '#FFFFFF' || fill === '#9DB2BC' ? '#10222E' : '#FFFFFF';
+  const body = (
+    <>
+      <rect x={x} y={y} width="180" height="58" fill={fill} />
+      <path d={Array.from({ length: ribs }, (_, i) => `M${x + 170 - i * 9} ${y + 8}v42`).join('')} stroke={ink} strokeOpacity="0.28" strokeWidth="2.5" />
+      <path d={`M${x} ${y + 1.5}h180M${x} ${y + 56.5}h180`} stroke="#10222E" strokeOpacity="0.35" strokeWidth="3" />
+      <text x={x + 13} y={y + 37} fill={ink}>{name}</text>
+    </>
+  );
+  if (!lang) return body;
+  return <a href="#code" className="box" aria-label={`${name}: open the code sample`} onClick={() => pick(lang)}>{body}</a>;
 }
 
-function readLang(): Lang {
-  try {
-    return localStorage.getItem(KEY) === 'ID' ? 'ID' : 'EN';
-  } catch {
-    return 'EN';
-  }
+function Yard({ pick }: { pick: Pick }) {
+  return (
+    <svg className="yard" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" role="group"
+      aria-label="Container yard where each container carries a technology Aditya works with. Language containers open a code sample.">
+      {BOXES.map((b) => <Box key={`${b.x},${b.y}`} {...b} pick={pick} />)}
+      <g className="hoist">
+        <rect x="634" y="48" width="80" height="16" fill="#10222E" />
+        <path d="M648 64V132M700 64V132" stroke="#10222E" strokeWidth="3" />
+        <rect x="594" y="130" width="160" height="10" fill="#10222E" />
+        <Box x={584} y={140} fill="#B93C0A" name="Flutter" ribs={7} lang="dart" pick={pick} />
+      </g>
+      <g fill="#B93C0A">
+        <rect x="552" y="30" width="20" height="342" /><rect x="776" y="30" width="20" height="342" />
+        <rect x="528" y="24" width="292" height="24" />
+        <rect x="544" y="372" width="36" height="12" /><rect x="768" y="372" width="36" height="12" />
+      </g>
+      <rect y="384" width="1440" height="16" fill="#10222E" />
+    </svg>
+  );
+}
+
+function Code({ lang, pick }: { lang: string; pick: Pick }) {
+  const now = SAMPLES.find((s) => s.id === lang)!;
+  const [shown, setShown] = useState(Infinity);
+  const [log, setLog] = useState<Row[]>(INTRO);
+  const [input, setInput] = useState('');
+  const screen = useRef<HTMLDivElement>(null);
+  const first = useRef(lang);
+
+  // Type the sample out when the language changes, but not on page load.
+  useEffect(() => {
+    if (first.current === lang) return;
+    first.current = '';
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const size = now.code.length;
+    let n = 0;
+    setShown(0);
+    const timer = setInterval(() => {
+      n += Math.ceil(size / 45);
+      if (n >= size) { clearInterval(timer); n = Infinity; }
+      setShown(n);
+    }, 24);
+    return () => { clearInterval(timer); setShown(Infinity); };
+  }, [lang, now]);
+
+  useEffect(() => {
+    if (screen.current) screen.current.scrollTop = screen.current.scrollHeight;
+  }, [log]);
+
+  const print = (cmd: string, lines: string[]) =>
+    setLog((l) => [...l, ['c', cmd] as Row, ...lines.map((t): Row => ['o', t])].slice(-120));
+
+  const enter = (raw: string) => {
+    const cmd = raw.trim();
+    if (!cmd) return;
+    setInput('');
+    if (cmd.toLowerCase() === 'clear') return setLog(INTRO);
+    const run = cmd.toLowerCase().match(/^run(?:\s+(.*))?$/);
+    if (!run) return print(cmd, answer(cmd));
+    const s = SAMPLES.find((x) => x.id === (run[1] || lang) || x.name.toLowerCase() === run[1]);
+    if (!s) return print(cmd, [`No sample for "${run[1]}". Try: run sql`]);
+    pick(s.id);
+    print(`run ${s.name.toLowerCase()}`, s.out);
+  };
+
+  return (
+    <section id="code" className="dark">
+      <div className="wrap stack-32">
+        <div className="code-head">
+          <h2>Pick a language, run the code</h2>
+          <p>Short samples written for this page, based on the kind of problems I work on. Their output is prepared in advance.</p>
+        </div>
+        <div role="group" aria-label="Languages" className="tabs">
+          {SAMPLES.map((s) => (
+            <button key={s.id} type="button" aria-pressed={s.id === lang} onClick={() => pick(s.id)}>{s.name}</button>
+          ))}
+        </div>
+        <div className="panes">
+          <div className="editor">
+            <div className="editor-bar">
+              <p>{now.file}</p>
+              <button type="button" onClick={() => enter('run')}>Run</button>
+            </div>
+            <div className="source" role="region" tabIndex={0} aria-label={`${now.name} sample`}>
+              {now.code.slice(0, shown).split('\n').map((line, i) => (
+                <div key={i}>{paint(line).map((tok, j) => <span key={j} style={{ color: tok.c }}>{tok.t}</span>)}</div>
+              ))}
+            </div>
+          </div>
+          <div className="terminal">
+            <div className="screen" ref={screen} role="log" tabIndex={0} aria-label="Terminal output">
+              {log.map(([kind, text], i) => <div key={i} className={kind === 'c' ? 'cmd' : undefined}>{kind === 'c' ? `> ${text}` : text}</div>)}
+            </div>
+            <div className="quick">
+              {['help', 'projects', 'check CSQU3054383', 'clear'].map((q) => <button key={q} type="button" onClick={() => enter(q)}>{q}</button>)}
+            </div>
+            <form onSubmit={(e) => { e.preventDefault(); enter(input); }}>
+              <input aria-label="Command" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type help"
+                autoComplete="off" autoCapitalize="off" spellCheck={false} />
+              <button type="submit">Enter</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return <section id={id}><div className="wrap stack"><h2>{title}</h2>{children}</div></section>;
 }
 
 export default function App() {
-  const [lang, setLang] = useState<Lang>(readLang);
-  const t = COPY[lang];
-
-  useEffect(() => {
-    document.documentElement.lang = lang.toLowerCase();
-    try { localStorage.setItem(KEY, lang); } catch { /* private mode */ }
-  }, [lang]);
-
+  const [lang, setLang] = useState('csharp');
   return (
     <>
-      <yard-scene />
-      <div className="vignette" />
-
-      <div className="page">
-        <nav className="nav mono">
-          <a className="brand" href="#top">
-            <img className="monogram" src={logo} alt="AMZ monogram" />
-            <span>A.M. Zunaidi</span>
-          </a>
-          <div className="nav-links">
-            <a href="#work">{t.navWork}</a>
-            <a href="#case">{t.navCase}</a>
-            <a href="#about">{t.navAbout}</a>
-            <a href="#contact">{t.navContact}</a>
-            <div className="lang">
-              {(['EN', 'ID'] as Lang[]).map((l) => (
-                <button key={l} type="button" aria-pressed={lang === l} onClick={() => setLang(l)}>{l}</button>
-              ))}
-            </div>
-            <a className="btn btn-sm" href={RESUME} download>{t.resume} ↓</a>
-          </div>
-        </nav>
-
-        <header className="hero" id="top">
-          <div className="kicker mono">{t.kicker}</div>
-          <h1>Aditya Maulana<br />Zunaidi</h1>
-          <div className="hero-foot">
-            <p>{t.heroSub}</p>
-            <div className="hero-cta">
-              <a className="btn btn-solid" href="#work">{t.ctaEnter}</a>
-              <a className="btn btn-ghost" href="#contact">{t.ctaHire}</a>
-            </div>
-          </div>
-          <div className="scroll-hint mono">{t.scroll} ↓</div>
-        </header>
-
-        <div className="marquee">
-          <div className="marquee-track mono">
-            {/* doubled so the -50% keyframe loops seamlessly */}
-            {[0, 1].map((pass) => STACK_MARQUEE.map((s) => (
-              <span key={`${pass}-${s}`}>{s}<i>◆</i></span>
-            )))}
-          </div>
+      <header className="top">
+        <div className="wrap">
+          <p>Aditya Zunaidi</p>
+          <nav aria-label="Main">{NAV.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav>
         </div>
-
-        <Work t={t} />
-        <CaseStudy t={t} />
-        <Process t={t} />
-        <About t={t} />
-        <Certifications t={t} />
-
-        <section id="contact">
+      </header>
+      <main>
+        <section className="hero">
           <div className="wrap">
-            <div className="rule mono" style={{ marginBottom: 0 }}>
-              <span>06 / <b>{t.secContact}</b></span><i />
+            <h1>Aditya Maulana Zunaidi</h1>
+            <div className="hero-side">
+              <p className="lead">Software engineer in Surabaya. I build web and mobile systems for ports, manufacturers and startups, and connect legacy systems to modern ones.</p>
+              <div className="actions">
+                <a className="btn solid" href={`mailto:${EMAIL}`}>Email me</a>
+                <a className="btn" href="#work">See my work</a>
+              </div>
+              <p className="muted">Pick a language container below to open its code.</p>
             </div>
-            <h2>{t.contactTitle1}<br />{t.contactTitle2}</h2>
-            <div className="contact-links mono">
-              <a className="btn btn-solid" href={`mailto:${EMAIL}`}>{EMAIL}</a>
-              <a className="btn btn-ghost" href={`tel:${PHONE.replace(/[^+\d]/g, '')}`}>{PHONE}</a>
-              <a className="btn btn-ghost" href={RESUME} download>{t.downloadResume} ↓</a>
-            </div>
-            <img className="sign" src={logo} alt="AMZ monogram" />
-            <div className="colophon mono">
-              <span>SURABAYA, INDONESIA · GMT+7</span>
-              <span>ADITYA MAULANA ZUNAIDI © 2026</span>
+          </div>
+          <Yard pick={setLang} />
+        </section>
+
+        <section>
+          <div className="wrap intro">
+            <p className="statement">My favorite language is TypeScript. My deepest experience is in .NET.</p>
+            <div>
+              <p>I started working in 2021 with HR and attendance automation, moved on to startup POS and CRM products, and now build port infrastructure.</p>
+              <p>Most of that work has been in places where a bug has a real cost: port operations, fuel logistics, enterprise HR. Production stability and clean documentation are part of the job.</p>
             </div>
           </div>
         </section>
-      </div>
+
+        <Code lang={lang} pick={setLang} />
+
+        <Section id="work" title="Projects">
+          <div className="orgs">
+            {PROJECTS.map((g, i) => (
+              <div className="org" key={g.org}>
+                <div className="org-head"><h3>{g.org}</h3><p className="muted">{g.when}</p></div>
+                {i === 0 && (
+                  <article className="featured">
+                    <div>
+                      <h4>APBS Reborn</h4>
+                      <p>Vessel permit requests for the port, rebuilt from the legacy APBS application and connected to five other port systems.</p>
+                      <p className="tech">ASP.NET Core 8</p>
+                    </div>
+                    <div>
+                      <p>Connected systems</p>
+                      <ul>{APBS_SYSTEMS.map((s) => <li key={s}>{s}</li>)}</ul>
+                    </div>
+                  </article>
+                )}
+                <div className="grid">
+                  {g.items.map((p) => (
+                    <article key={p.name}><h4>{p.name}</h4><p>{p.what}</p><p className="tech">{p.stack}</p></article>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </Section>
+
+        <Section id="experience" title="Experience">
+          <div>
+            {JOBS.map((j) => (
+              <article className="job" key={j.org}>
+                <div><h3>{j.role}</h3><p className="strong">{j.org}</p><p className="muted">{j.when}</p></div>
+                <div><p>{j.what}</p><ul>{j.points.map((t) => <li key={t}>{t}</li>)}</ul></div>
+              </article>
+            ))}
+          </div>
+        </Section>
+
+        <Section id="skills" title="Skills">
+          <dl>{SKILLS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+        </Section>
+
+        <Section id="education" title="Education">
+          <div className="schools">
+            {EDUCATION.map((e) => <article key={e.title}><h3>{e.title}</h3><p className="strong">{e.school}</p><p>{e.project}</p></article>)}
+          </div>
+        </Section>
+
+        <Section id="certifications" title="Certifications">
+          {CERTS.map((g) => (
+            <div className="certs" key={g.group}>
+              <h3>{g.group}</h3>
+              <ul>{g.items.map((c) => <li key={c.url}><a href={c.url}><span>{c.name}</span><span>{c.when}</span></a></li>)}</ul>
+            </div>
+          ))}
+        </Section>
+      </main>
+      <footer id="contact" className="dark">
+        <div className="wrap stack-32">
+          <h2>Have a system to build or connect?</h2>
+          <div className="actions">
+            <a className="btn solid" href={`mailto:${EMAIL}`}>{EMAIL}</a>
+            <a className="btn" href="tel:+6285931504125">+62 859 3150 4125</a>
+          </div>
+          <p>Surabaya, Indonesia</p>
+        </div>
+      </footer>
     </>
   );
 }

@@ -9,7 +9,9 @@
 Source for [my personal portfolio site](https://aemzed.github.io).
 
 ## Stack
-React · TypeScript · Vite · a hand-rolled 3D scene (`scene.js`)
+React · TypeScript · Vite · plain CSS
+
+Page content lives in `src/data.ts`; the terminal's code samples and commands in `src/terminal.ts`.
 
 ## Run locally
 ```bash
