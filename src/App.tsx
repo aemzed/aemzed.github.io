@@ -152,6 +152,7 @@ export default function App() {
               <p className="lead">Software engineer in Surabaya. I build web and mobile systems for ports, manufacturers and startups, and connect legacy systems to modern ones.</p>
               <div className="actions">
                 <a className="btn solid" href={`mailto:${EMAIL}`}>Email me</a>
+                <a className="btn" href="/Aditya_Maulana_Zunaidi_Resume.pdf" download>Download CV</a>
                 <a className="btn" href="#work">See my work</a>
               </div>
               <p className="muted">Pick a language container below to open its code.</p>

@@ -43,6 +43,7 @@ h1 { flex: 3 1 560px; min-width: var(--half); font-size: clamp(60px, 9.4vw, 132p
 .hero-side { flex: 2 1 380px; min-width: var(--half); display: flex; flex-direction: column; gap: 24px; }
 .lead { font-size: 21px; line-height: 1.45; }
 .hero-side .muted { font-size: 17px; }
+.hero-side .btn { padding: 0 18px; } /* keeps all three on one row on desktop */
 .yard { display: block; width: 100%; aspect-ratio: 1440 / 400; min-height: 400px; }
 .yard text { font: 600 25px var(--head); }
 .box:hover { opacity: 0.82; }
