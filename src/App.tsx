@@ -7,12 +7,13 @@ const NAV = [['work', 'Projects'], ['code', 'Code'], ['experience', 'Experience'
 const APBS_SYSTEMS = ['TPS', 'PTOS-M', 'PTOS-PK', 'PKK', 'TTL'];
 
 type Pick = (lang: string) => void;
+type Theme = 'light' | 'dark';
 
 function Box({ x, y, fill, name, ribs, lang, pick }: (typeof BOXES)[number] & { pick: Pick }) {
-  const ink = fill === '#FFFFFF' || fill === '#9DB2BC' ? '#10222E' : '#FFFFFF';
+  const ink = fill === 'var(--box-white)' || fill === '#9DB2BC' ? '#10222E' : '#FFFFFF';
   const body = (
     <>
-      <rect x={x} y={y} width="180" height="58" fill={fill} />
+      <rect x={x} y={y} width="180" height="58" style={{ fill }} />
       <path d={Array.from({ length: ribs }, (_, i) => `M${x + 170 - i * 9} ${y + 8}v42`).join('')} stroke={ink} strokeOpacity="0.28" strokeWidth="2.5" />
       <path d={`M${x} ${y + 1.5}h180M${x} ${y + 56.5}h180`} stroke="#10222E" strokeOpacity="0.35" strokeWidth="3" />
       <text x={x + 13} y={y + 37} fill={ink}>{name}</text>
@@ -28,9 +29,9 @@ function Yard({ pick }: { pick: Pick }) {
       aria-label="Container yard where each container carries a technology Aditya works with. Language containers open a code sample.">
       {BOXES.map((b) => <Box key={`${b.x},${b.y}`} {...b} pick={pick} />)}
       <g className="hoist">
-        <rect x="634" y="48" width="80" height="16" fill="#10222E" />
-        <path d="M648 64V132M700 64V132" stroke="#10222E" strokeWidth="3" />
-        <rect x="594" y="130" width="160" height="10" fill="#10222E" />
+        <rect x="634" y="48" width="80" height="16" style={{ fill: 'var(--rig)' }} />
+        <path d="M648 64V132M700 64V132" style={{ stroke: 'var(--rig)' }} strokeWidth="3" />
+        <rect x="594" y="130" width="160" height="10" style={{ fill: 'var(--rig)' }} />
         <Box x={584} y={140} fill="#B93C0A" name="Flutter" ribs={7} lang="dart" pick={pick} />
       </g>
       <g fill="#B93C0A">
@@ -38,12 +39,12 @@ function Yard({ pick }: { pick: Pick }) {
         <rect x="528" y="24" width="292" height="24" />
         <rect x="544" y="372" width="36" height="12" /><rect x="768" y="372" width="36" height="12" />
       </g>
-      <rect y="384" width="1440" height="16" fill="#10222E" />
+      <rect y="384" width="1440" height="16" style={{ fill: 'var(--quay)' }} />
     </svg>
   );
 }
 
-function Code({ lang, pick }: { lang: string; pick: Pick }) {
+function Code({ lang, pick, setTheme }: { lang: string; pick: Pick; setTheme: (t: Theme) => void }) {
   const now = SAMPLES.find((s) => s.id === lang)!;
   const [shown, setShown] = useState(Infinity);
   const [log, setLog] = useState<Row[]>(INTRO);
@@ -68,7 +69,10 @@ function Code({ lang, pick }: { lang: string; pick: Pick }) {
   }, [lang, now]);
 
   useEffect(() => {
-    if (screen.current) screen.current.scrollTop = screen.current.scrollHeight;
+    // Keep the latest command at the top so long answers read from their start.
+    const el = screen.current;
+    const row = [...(el?.querySelectorAll('.cmd') ?? [])].pop();
+    if (el && row) el.scrollTop += row.getBoundingClientRect().top - el.getBoundingClientRect().top - 12;
   }, [log]);
 
   const print = (cmd: string, lines: string[]) =>
@@ -79,6 +83,11 @@ function Code({ lang, pick }: { lang: string; pick: Pick }) {
     if (!cmd) return;
     setInput('');
     if (cmd.toLowerCase() === 'clear') return setLog(INTRO);
+    const theme = cmd.toLowerCase().match(/^theme\s+(dark|light)$/);
+    if (theme) {
+      setTheme(theme[1] as Theme);
+      return print(cmd, [`Switched to ${theme[1]} mode`]);
+    }
     const run = cmd.toLowerCase().match(/^run(?:\s+(.*))?$/);
     if (!run) return print(cmd, answer(cmd));
     const s = SAMPLES.find((x) => x.id === (run[1] || lang) || x.name.toLowerCase() === run[1]);
@@ -136,12 +145,28 @@ function Section({ id, title, children }: { id: string; title: string; children:
 
 export default function App() {
   const [lang, setLang] = useState('csharp');
+  // index.html picks the initial theme before first paint
+  const [theme, show] = useState(document.documentElement.dataset.theme as Theme);
+  const setTheme = (t: Theme) => {
+    document.documentElement.dataset.theme = t;
+    try { localStorage.setItem('portfolio-theme', t); } catch { /* private mode */ }
+    show(t);
+  };
+  const other = theme === 'dark' ? 'light' : 'dark';
   return (
     <>
       <header className="top">
         <div className="wrap">
           <p>Aditya Zunaidi</p>
           <nav aria-label="Main">{NAV.map(([id, label]) => <a key={id} href={`#${id}`}>{label}</a>)}</nav>
+          <button type="button" aria-label={`Switch to ${other} mode`} onClick={() => setTheme(other)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {theme === 'dark'
+                ? <><circle cx="12" cy="12" r="4.5" /><path d="M12 2v2.5M12 19.5v2.5M2 12h2.5M19.5 12h2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8" /></>
+                : <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" />}
+            </svg>
+            {theme === 'dark' ? 'Light' : 'Dark'}
+          </button>
         </div>
       </header>
       <main>
@@ -171,7 +196,7 @@ export default function App() {
           </div>
         </section>
 
-        <Code lang={lang} pick={setLang} />
+        <Code lang={lang} pick={setLang} setTheme={setTheme} />
 
         <Section id="work" title="Projects">
           <div className="orgs">
