@@ -56,6 +56,7 @@ section, footer { padding: clamp(56px, 6vw, 80px) 0; }
 .hero .wrap { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 28px 64px; padding-top: clamp(40px, 6vw, 80px); padding-bottom: 48px; }
 h1 { flex: 3 1 560px; min-width: var(--half); font-size: clamp(60px, 9.4vw, 132px); line-height: 0.96; font-weight: 700; letter-spacing: -0.01em; }
 .hero-side { flex: 2 1 380px; min-width: var(--half); display: flex; flex-direction: column; gap: 24px; }
+.hero-side img { display: block; }
 .lead { font-size: 21px; line-height: 1.45; }
 .hero-side .muted { font-size: 17px; }
 .hero-side .btn { padding: 0 18px; } /* keeps all three on one row on desktop */
@@ -75,27 +76,54 @@ h1 { flex: 3 1 560px; min-width: var(--half); font-size: clamp(60px, 9.4vw, 132p
 /* code */
 .code-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 64px; }
 .code-head p { max-width: 44ch; color: var(--pale); }
-.tabs, .quick { display: flex; flex-wrap: wrap; gap: 6px; }
-.tabs button { min-height: 48px; padding: 0 18px; border: 2px solid #FFF; background: transparent; color: #FFF; font: 600 22px var(--head); }
-.tabs button[aria-pressed="true"] { background: #FFF; color: var(--navy); }
-.panes { display: flex; flex-wrap: wrap; gap: 16px; }
-.editor { flex: 3 1 560px; min-width: var(--half); display: flex; flex-direction: column; background: #1B3445; }
-.editor-bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 12px 12px 24px; }
-.editor-bar p { font-family: var(--mono); font-size: 15px; color: var(--pale); }
-.editor-bar button { min-height: 48px; padding: 0 26px; background: var(--orange); color: #FFF; font-size: 17px; }
-.source, .screen { font: 15px/24px var(--mono); }
-.source { flex: 1 1 auto; min-height: 336px; overflow-x: auto; padding: 12px 24px 28px; }
-.source div { white-space: pre; min-height: 24px; }
-.terminal { flex: 2 1 360px; min-width: var(--half); display: flex; flex-direction: column; background: #0A1720; }
-.screen { flex: 1 1 276px; height: 276px; overflow-y: auto; padding: 24px 24px 12px; }
+.ide { display: grid; grid-template-columns: 210px minmax(0, 1fr); background: #1B3445; border: 1px solid #35505F; font: 15px/24px var(--mono); font-variant-ligatures: none; }
+.ide button { background: transparent; color: var(--pale); font: 14px/24px var(--mono); white-space: nowrap; }
+.ide button:hover { color: #FFF; }
+.ide i { display: inline-block; min-width: 34px; font: 600 14px var(--head); text-transform: uppercase; text-align: left; }
+.ide :focus-visible { outline-offset: -3px; }
+.files { display: flex; flex-direction: column; padding-bottom: 16px; background: #142A38; }
+.files p, .terminal p { padding: 10px 16px 6px; color: var(--pale); font-size: 13px; }
+.files button { min-height: 44px; padding: 0 16px; text-align: left; }
+.files button[aria-pressed='true'] { background: #2A4A5E; color: #FFF; }
+.work { min-width: 0; display: flex; flex-direction: column; }
+.tabbar { display: flex; justify-content: space-between; background: #142A38; }
+.tabs { display: flex; min-width: 0; overflow-x: auto; }
+.tab { display: flex; flex: none; border-top: 2px solid transparent; border-right: 1px solid #0A1720; }
+.tab.on { background: #1B3445; border-top-color: #F5B98F; }
+.tab.on button { color: #FFF; }
+.tab button { min-height: 44px; padding: 0 14px; }
+.tab b { margin-left: 8px; color: #F5B98F; }
+.tab .close { padding: 0 12px; margin-left: -10px; font-size: 18px; }
+.ide .run { flex: none; display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 20px; background: var(--orange); color: #FFF; font: 600 16px var(--body); }
+.run svg { width: 12px; fill: currentColor; }
+.source { display: flex; height: 340px; overflow: auto; padding: 12px 0; }
+.source:focus-within { box-shadow: inset 0 0 0 1px #F5B98F; }
+.gutter { position: sticky; left: 0; z-index: 1; flex: none; width: 56px; padding-right: 18px; background: #1B3445; color: #8FA5B0; text-align: right; user-select: none; }
+.gutter .here { color: #FFF; }
+.layers { flex: 1 0 auto; display: grid; align-self: flex-start; min-height: 100%; }
+.painted, .source textarea { grid-area: 1 / 1; min-width: 0; margin: 0; padding: 0 24px 0 0; border: 0; font: inherit; font-variant-ligatures: none; letter-spacing: 0; white-space: pre; tab-size: 4; }
+.painted div { min-height: 24px; }
+.ide .source textarea { display: block; width: 100%; height: 100%; overflow: hidden; resize: none; background: transparent; color: transparent; caret-color: #FFF; outline: none; }
+.source textarea::selection { background: #7FB4D955; }
+.terminal { background: #0A1720; border-top: 1px solid #35505F; }
+.screen { height: 190px; overflow-y: auto; padding: 6px 16px; }
 .screen div { white-space: pre-wrap; overflow-wrap: anywhere; }
-.screen .cmd { color: #F5B98F; }
-.quick { padding: 8px 24px; }
-.quick button { min-height: 44px; padding: 0 12px; background: #1B3445; color: #FFF; font: 14px var(--mono); }
-.terminal form { display: flex; gap: 6px; padding: 8px 24px 24px; }
-.terminal input { flex: 1 1 0; min-width: 0; min-height: 48px; padding: 0 14px; background: var(--navy); color: #FFF; border: 2px solid #7F98A5; border-radius: 0; font: 16px var(--mono); }
+.screen .cmd, .terminal form span { color: #F5B98F; }
+.terminal form { display: flex; align-items: center; gap: 9px; padding: 0 16px; }
+.terminal input { flex: 1; min-width: 0; min-height: 44px; padding: 0; background: transparent; color: #FFF; border: 0; font: 16px var(--mono); }
 .terminal input::placeholder { color: #A9BEC8; opacity: 1; }
-.terminal form button { min-height: 48px; padding: 0 18px; background: #FFF; color: var(--navy); font-size: 17px; }
+.quick { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 16px 16px; }
+.quick button { min-height: 44px; padding: 0 12px; background: #1B3445; color: #FFF; }
+.status { grid-column: 1 / -1; display: flex; justify-content: flex-end; gap: 24px; padding: 4px 16px; background: #1C5A80; color: #FFF; font-size: 13px; }
+@media (max-width: 760px) {
+  /* files become one swipeable row, which stands in for the tabs */
+  .ide { grid-template-columns: minmax(0, 1fr); }
+  .files { flex-direction: row; overflow-x: auto; padding: 0; }
+  .files p, .tabs { display: none; }
+  .tabbar { justify-content: flex-end; background: #1B3445; }
+  .source { font-size: 16px; } /* below 16px iOS zooms in on focus */
+  .gutter { width: 44px; padding-right: 14px; }
+}
 
 /* projects */
 #work { background: var(--panel); }

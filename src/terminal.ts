@@ -96,7 +96,7 @@ export const answer = (raw: string): string[] => {
   const [cmd, ...rest] = raw.trim().split(/\s+/);
   const arg = rest.join('').toUpperCase().replace(/[^A-Z0-9]/g, '');
   switch (cmd.toLowerCase()) {
-    case 'help': return ['projects   systems I have built', 'skills     languages and tools', 'contact    how to reach me', 'run php    run a sample by language', 'check CSQU3054383', '           test a container number', 'theme dark or theme light', '           change the colors', 'clear      empty the screen'];
+    case 'help': return ['projects   systems I have built', 'skills     languages and tools', 'contact    how to reach me', 'run php    run a sample by language', 'check CSQU3054383', '           test a container number', 'theme dark or theme light', '           change the colors', 'reset      undo your edits to a file', 'clear      empty the screen'];
     case 'projects': return ['Pelindo: APBS Reborn, Super Depo,', 'Pelra, IHUB, Integrator, FUEL,', 'FUEL Mobile, PFUEL Migration,', 'PFUEL Mobile, Income Financial', 'Tunas Kreasi: Woogigs, Quipster,', 'POS backoffice, Bali travel POS,', 'loyalty website, Wooblazz CRM', 'Indra Jaya: leave and overtime,', 'container monitoring, gate in/out'];
     case 'skills': return ['JavaScript, TypeScript, PHP, Java,', 'Dart, C#, SQL', 'Node.js, Laravel, ASP.NET Core,', 'React, Flutter, Docker, AWS, SAP'];
     case 'contact': return ['adityazunaidi115@gmail.com', 'Surabaya, Indonesia'];

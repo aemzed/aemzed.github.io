@@ -1,13 +1,13 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
+import avatar from './assets/avatar.jpg';
 import { BOXES, CERTS, EDUCATION, JOBS, PROJECTS, SKILLS } from './data';
-import { INTRO, SAMPLES, answer, paint, type Row } from './terminal';
+import { Editor, type Theme } from './Editor';
 
 const EMAIL = 'adityazunaidi115@gmail.com';
 const NAV = [['work', 'Projects'], ['code', 'Code'], ['experience', 'Experience'], ['skills', 'Skills'], ['certifications', 'Certifications'], ['contact', 'Contact']];
 const APBS_SYSTEMS = ['TPS', 'PTOS-M', 'PTOS-PK', 'PKK', 'TTL'];
 
 type Pick = (lang: string) => void;
-type Theme = 'light' | 'dark';
 
 function Box({ x, y, fill, name, ribs, lang, pick }: (typeof BOXES)[number] & { pick: Pick }) {
   const ink = fill === 'var(--box-white)' || fill === '#9DB2BC' ? '#10222E' : '#FFFFFF';
@@ -41,101 +41,6 @@ function Yard({ pick }: { pick: Pick }) {
       </g>
       <rect y="384" width="1440" height="16" style={{ fill: 'var(--quay)' }} />
     </svg>
-  );
-}
-
-function Code({ lang, pick, setTheme }: { lang: string; pick: Pick; setTheme: (t: Theme) => void }) {
-  const now = SAMPLES.find((s) => s.id === lang)!;
-  const [shown, setShown] = useState(Infinity);
-  const [log, setLog] = useState<Row[]>(INTRO);
-  const [input, setInput] = useState('');
-  const screen = useRef<HTMLDivElement>(null);
-  const first = useRef(lang);
-
-  // Type the sample out when the language changes, but not on page load.
-  useEffect(() => {
-    if (first.current === lang) return;
-    first.current = '';
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const size = now.code.length;
-    let n = 0;
-    setShown(0);
-    const timer = setInterval(() => {
-      n += Math.ceil(size / 45);
-      if (n >= size) { clearInterval(timer); n = Infinity; }
-      setShown(n);
-    }, 24);
-    return () => { clearInterval(timer); setShown(Infinity); };
-  }, [lang, now]);
-
-  useEffect(() => {
-    // Keep the latest command at the top so long answers read from their start.
-    const el = screen.current;
-    const row = [...(el?.querySelectorAll('.cmd') ?? [])].pop();
-    if (el && row) el.scrollTop += row.getBoundingClientRect().top - el.getBoundingClientRect().top - 12;
-  }, [log]);
-
-  const print = (cmd: string, lines: string[]) =>
-    setLog((l) => [...l, ['c', cmd] as Row, ...lines.map((t): Row => ['o', t])].slice(-120));
-
-  const enter = (raw: string) => {
-    const cmd = raw.trim();
-    if (!cmd) return;
-    setInput('');
-    if (cmd.toLowerCase() === 'clear') return setLog(INTRO);
-    const theme = cmd.toLowerCase().match(/^theme\s+(dark|light)$/);
-    if (theme) {
-      setTheme(theme[1] as Theme);
-      return print(cmd, [`Switched to ${theme[1]} mode`]);
-    }
-    const run = cmd.toLowerCase().match(/^run(?:\s+(.*))?$/);
-    if (!run) return print(cmd, answer(cmd));
-    const s = SAMPLES.find((x) => x.id === (run[1] || lang) || x.name.toLowerCase() === run[1]);
-    if (!s) return print(cmd, [`No sample for "${run[1]}". Try: run sql`]);
-    pick(s.id);
-    print(`run ${s.name.toLowerCase()}`, s.out);
-  };
-
-  return (
-    <section id="code" className="dark">
-      <div className="wrap stack-32">
-        <div className="code-head">
-          <h2>Pick a language, run the code</h2>
-          <p>Short samples written for this page, based on the kind of problems I work on. Their output is prepared in advance.</p>
-        </div>
-        <div role="group" aria-label="Languages" className="tabs">
-          {SAMPLES.map((s) => (
-            <button key={s.id} type="button" aria-pressed={s.id === lang} onClick={() => pick(s.id)}>{s.name}</button>
-          ))}
-        </div>
-        <div className="panes">
-          <div className="editor">
-            <div className="editor-bar">
-              <p>{now.file}</p>
-              <button type="button" onClick={() => enter('run')}>Run</button>
-            </div>
-            <div className="source" role="region" tabIndex={0} aria-label={`${now.name} sample`}>
-              {now.code.slice(0, shown).split('\n').map((line, i) => (
-                <div key={i}>{paint(line).map((tok, j) => <span key={j} style={{ color: tok.c }}>{tok.t}</span>)}</div>
-              ))}
-            </div>
-          </div>
-          <div className="terminal">
-            <div className="screen" ref={screen} role="log" tabIndex={0} aria-label="Terminal output">
-              {log.map(([kind, text], i) => <div key={i} className={kind === 'c' ? 'cmd' : undefined}>{kind === 'c' ? `> ${text}` : text}</div>)}
-            </div>
-            <div className="quick">
-              {['help', 'projects', 'check CSQU3054383', 'clear'].map((q) => <button key={q} type="button" onClick={() => enter(q)}>{q}</button>)}
-            </div>
-            <form onSubmit={(e) => { e.preventDefault(); enter(input); }}>
-              <input aria-label="Command" value={input} onChange={(e) => setInput(e.target.value)} placeholder="Type help"
-                autoComplete="off" autoCapitalize="off" spellCheck={false} />
-              <button type="submit">Enter</button>
-            </form>
-          </div>
-        </div>
-      </div>
-    </section>
   );
 }
 
@@ -174,6 +79,7 @@ export default function App() {
           <div className="wrap">
             <h1>Aditya Maulana Zunaidi</h1>
             <div className="hero-side">
+              <img src={avatar} width="112" height="112" alt="Illustrated portrait of Aditya in a dark suit and tie" />
               <p className="lead">Software engineer in Surabaya. I build web and mobile systems for ports, manufacturers and startups, and connect legacy systems to modern ones.</p>
               <div className="actions">
                 <a className="btn solid" href={`mailto:${EMAIL}`}>Email me</a>
@@ -196,7 +102,7 @@ export default function App() {
           </div>
         </section>
 
-        <Code lang={lang} pick={setLang} setTheme={setTheme} />
+        <Editor lang={lang} pick={setLang} setTheme={setTheme} />
 
         <Section id="work" title="Projects">
           <div className="orgs">
