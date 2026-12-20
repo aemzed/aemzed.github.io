@@ -9,7 +9,7 @@
 Source for [my personal portfolio site](https://aemzed.github.io).
 
 ## Stack
-React · TypeScript · Vite · plain CSS
+React · TypeScript · Vite · Motion (Framer Motion) · plain CSS
 
 Page content lives in `src/data.ts`; the terminal's code samples and commands in `src/terminal.ts`.
 

@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import * as m from 'motion/react-m';
+import { reveal } from './reveal';
 import { INTRO, SAMPLES, answer, paint, type Row } from './terminal';
 
 export type Theme = 'light' | 'dark';
@@ -93,7 +95,7 @@ export function Editor({ lang, pick, setTheme }: Props) {
           <h2>Pick a language, run the code</h2>
           <p>Short samples written for this page, based on the kind of problems I work on. Edit them freely. The output is prepared in advance for the original code.</p>
         </div>
-        <div className="ide">
+        <m.div className="ide" {...reveal()}>
           <div className="files" role="group" aria-label="Files">
             <p>Explorer</p>
             {SAMPLES.map((s) => (
@@ -155,7 +157,7 @@ export function Editor({ lang, pick, setTheme }: Props) {
             <span>UTF-8</span>
             <span>{now.name}</span>
           </div>
-        </div>
+        </m.div>
       </div>
     </section>
   );

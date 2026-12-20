@@ -1,11 +1,18 @@
 import { useState, type ReactNode } from 'react';
+import { LazyMotion, MotionConfig, domAnimation } from 'motion/react';
+import * as m from 'motion/react-m';
 import avatar from './assets/avatar.jpg';
 import { BOXES, CERTS, EDUCATION, JOBS, PROJECTS, SKILLS } from './data';
 import { Editor, type Theme } from './Editor';
+import { reveal } from './reveal';
 
 const EMAIL = 'adityazunaidi115@gmail.com';
 const NAV = [['work', 'Projects'], ['code', 'Code'], ['experience', 'Experience'], ['skills', 'Skills'], ['certifications', 'Certifications'], ['contact', 'Contact']];
 const APBS_SYSTEMS = ['TPS', 'PTOS-M', 'PTOS-PK', 'PKK', 'TTL'];
+
+const enter = (delay: number) => ({
+  initial: { opacity: 0, y: 28 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.6, ease: 'easeOut' as const, delay },
+});
 
 type Pick = (lang: string) => void;
 
@@ -20,20 +27,30 @@ function Box({ x, y, fill, name, ribs, lang, pick }: (typeof BOXES)[number] & { 
     </>
   );
   if (!lang) return body;
-  return <a href="#code" className="box" aria-label={`${name}: open the code sample`} onClick={() => pick(lang)}>{body}</a>;
+  return (
+    <m.a href="#code" className="box" aria-label={`${name}: open the code sample`} onClick={() => pick(lang)} whileHover={{ y: -6 }}>
+      {body}
+    </m.a>
+  );
 }
 
 function Yard({ pick }: { pick: Pick }) {
   return (
     <svg className="yard" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" role="group"
       aria-label="Container yard where each container carries a technology Aditya works with. Language containers open a code sample.">
-      {BOXES.map((b) => <Box key={`${b.x},${b.y}`} {...b} pick={pick} />)}
-      <g className="hoist">
+      {BOXES.map((b) => (
+        // stacks land from the ground up, left to right
+        <m.g key={`${b.x},${b.y}`} initial={{ opacity: 0, y: -70 }} animate={{ opacity: 1, y: 0 }}
+          transition={{ type: 'spring', stiffness: 170, damping: 20, delay: 0.2 + (326 - b.y) / 61 * 0.22 + b.x / 1440 * 0.35 }}>
+          <Box {...b} pick={pick} />
+        </m.g>
+      ))}
+      <m.g initial={{ y: -40 }} animate={{ y: 0 }} transition={{ duration: 1.6, ease: [0.3, 0, 0.2, 1] }}>
         <rect x="634" y="48" width="80" height="16" style={{ fill: 'var(--rig)' }} />
         <path d="M648 64V132M700 64V132" style={{ stroke: 'var(--rig)' }} strokeWidth="3" />
         <rect x="594" y="130" width="160" height="10" style={{ fill: 'var(--rig)' }} />
         <Box x={584} y={140} fill="#B93C0A" name="Flutter" ribs={7} lang="dart" pick={pick} />
-      </g>
+      </m.g>
       <g fill="#B93C0A">
         <rect x="552" y="30" width="20" height="342" /><rect x="776" y="30" width="20" height="342" />
         <rect x="528" y="24" width="292" height="24" />
@@ -45,7 +62,7 @@ function Yard({ pick }: { pick: Pick }) {
 }
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return <section id={id}><div className="wrap stack"><h2>{title}</h2>{children}</div></section>;
+  return <section id={id}><div className="wrap stack"><m.h2 {...reveal()}>{title}</m.h2>{children}</div></section>;
 }
 
 export default function App() {
@@ -59,7 +76,7 @@ export default function App() {
   };
   const other = theme === 'dark' ? 'light' : 'dark';
   return (
-    <>
+    <LazyMotion features={domAnimation} strict><MotionConfig reducedMotion="user">
       <header className="top">
         <div className="wrap">
           <p>Aditya Zunaidi</p>
@@ -77,9 +94,9 @@ export default function App() {
       <main>
         <section className="hero">
           <div className="wrap">
-            <h1>Aditya Maulana Zunaidi</h1>
-            <img className="hero-photo" src={avatar} width="460" height="460" alt="Illustrated portrait of Aditya in a dark suit and tie" />
-            <div className="hero-side">
+            <m.h1 {...enter(0)}>Aditya Maulana Zunaidi</m.h1>
+            <m.img {...enter(0.12)} className="hero-photo" src={avatar} width="460" height="460" alt="Illustrated portrait of Aditya in a dark suit and tie" />
+            <m.div className="hero-side" {...enter(0.24)}>
               <p className="lead">Software engineer in Surabaya. I build web and mobile systems for ports, manufacturers and startups, and connect legacy systems to modern ones.</p>
               <div className="actions">
                 <a className="btn solid" href={`mailto:${EMAIL}`}>Email me</a>
@@ -87,18 +104,18 @@ export default function App() {
                 <a className="btn" href="#work">See my work</a>
               </div>
               <p className="muted">Pick a language container below to open its code.</p>
-            </div>
+            </m.div>
           </div>
           <Yard pick={setLang} />
         </section>
 
         <section>
           <div className="wrap intro">
-            <p className="statement">My favorite language is TypeScript. My deepest experience is in .NET.</p>
-            <div>
+            <m.p className="statement" {...reveal()}>My favorite language is TypeScript. My deepest experience is in .NET.</m.p>
+            <m.div {...reveal(1)}>
               <p>I started working in 2021 with HR and attendance automation, moved on to startup POS and CRM products, and now build port infrastructure.</p>
               <p>Most of that work has been in places where a bug has a real cost: port operations, fuel logistics, enterprise HR. Production stability and clean documentation are part of the job.</p>
-            </div>
+            </m.div>
           </div>
         </section>
 
@@ -110,7 +127,7 @@ export default function App() {
               <div className="org" key={g.org}>
                 <div className="org-head"><h3>{g.org}</h3><p className="muted">{g.when}</p></div>
                 {i === 0 && (
-                  <article className="featured">
+                  <m.article className="featured" {...reveal()}>
                     <div>
                       <h4>APBS Reborn</h4>
                       <p>Vessel permit requests for the port, rebuilt from the legacy APBS application and connected to five other port systems.</p>
@@ -120,11 +137,11 @@ export default function App() {
                       <p>Connected systems</p>
                       <ul>{APBS_SYSTEMS.map((s) => <li key={s}>{s}</li>)}</ul>
                     </div>
-                  </article>
+                  </m.article>
                 )}
                 <div className="grid">
-                  {g.items.map((p) => (
-                    <article key={p.name}><h4>{p.name}</h4><p>{p.what}</p><p className="tech">{p.stack}</p></article>
+                  {g.items.map((p, n) => (
+                    <m.article key={p.name} {...reveal(n % 3)}><h4>{p.name}</h4><p>{p.what}</p><p className="tech">{p.stack}</p></m.article>
                   ))}
                 </div>
               </div>
@@ -135,36 +152,36 @@ export default function App() {
         <Section id="experience" title="Experience">
           <div>
             {JOBS.map((j) => (
-              <article className="job" key={j.org}>
+              <m.article className="job" key={j.org} {...reveal()}>
                 <div><h3>{j.role}</h3><p className="strong">{j.org}</p><p className="muted">{j.when}</p></div>
                 <div><p>{j.what}</p><ul>{j.points.map((t) => <li key={t}>{t}</li>)}</ul></div>
-              </article>
+              </m.article>
             ))}
           </div>
         </Section>
 
         <Section id="skills" title="Skills">
-          <dl>{SKILLS.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+          <dl>{SKILLS.map(([k, v]) => <m.div key={k} {...reveal()}><dt>{k}</dt><dd>{v}</dd></m.div>)}</dl>
         </Section>
 
         <Section id="education" title="Education">
           <div className="schools">
-            {EDUCATION.map((e) => <article key={e.title}><h3>{e.title}</h3><p className="strong">{e.school}</p><p>{e.project}</p></article>)}
+            {EDUCATION.map((e, i) => <m.article key={e.title} {...reveal(i)}><h3>{e.title}</h3><p className="strong">{e.school}</p><p>{e.project}</p></m.article>)}
           </div>
         </Section>
 
         <Section id="certifications" title="Certifications">
           {CERTS.map((g) => (
-            <div className="certs" key={g.group}>
+            <m.div className="certs" key={g.group} {...reveal()}>
               <h3>{g.group}</h3>
               <ul>{g.items.map((c) => <li key={c.url}><a href={c.url}><span>{c.name}</span><span>{c.when}</span></a></li>)}</ul>
-            </div>
+            </m.div>
           ))}
         </Section>
       </main>
       <footer id="contact" className="dark">
         <div className="wrap stack-32">
-          <h2>Have a system to build or connect?</h2>
+          <m.h2 {...reveal()}>Have a system to build or connect?</m.h2>
           <div className="actions">
             <a className="btn solid" href={`mailto:${EMAIL}`}>{EMAIL}</a>
             <a className="btn" href="tel:+6285931504125">+62 859 3150 4125</a>
@@ -172,6 +189,6 @@ export default function App() {
           <p>Surabaya, Indonesia</p>
         </div>
       </footer>
-    </>
+    </MotionConfig></LazyMotion>
   );
 }

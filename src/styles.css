@@ -75,9 +75,6 @@ h1 { grid-area: name; width: min-content; font-size: clamp(60px, 9.4vw, 132px); 
 .yard text { font: 600 25px var(--head); }
 .box:hover { opacity: 0.82; }
 .box:focus-visible rect { stroke: var(--focus); stroke-width: 5px; }
-@keyframes hoist { from { transform: translateY(-22px); } }
-.hoist { animation: hoist 1.6s cubic-bezier(.3, 0, .2, 1); }
-@media (prefers-reduced-motion: reduce) { .hoist { animation: none; } }
 
 /* intro */
 .intro { display: flex; flex-wrap: wrap; gap: 32px 64px; }
