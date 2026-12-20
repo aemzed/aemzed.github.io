@@ -78,8 +78,8 @@ export default function App() {
         <section className="hero">
           <div className="wrap">
             <h1>Aditya Maulana Zunaidi</h1>
+            <img className="hero-photo" src={avatar} width="460" height="460" alt="Illustrated portrait of Aditya in a dark suit and tie" />
             <div className="hero-side">
-              <img src={avatar} width="112" height="112" alt="Illustrated portrait of Aditya in a dark suit and tie" />
               <p className="lead">Software engineer in Surabaya. I build web and mobile systems for ports, manufacturers and startups, and connect legacy systems to modern ones.</p>
               <div className="actions">
                 <a className="btn solid" href={`mailto:${EMAIL}`}>Email me</a>

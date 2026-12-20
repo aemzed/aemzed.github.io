@@ -53,13 +53,24 @@ section, footer { padding: clamp(56px, 6vw, 80px) 0; }
 
 /* hero */
 .hero { background: var(--sky); padding: 0; }
-.hero .wrap { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 28px 64px; padding-top: clamp(40px, 6vw, 80px); padding-bottom: 48px; }
-h1 { flex: 3 1 560px; min-width: var(--half); font-size: clamp(60px, 9.4vw, 132px); line-height: 0.96; font-weight: 700; letter-spacing: -0.01em; }
-.hero-side { flex: 2 1 380px; min-width: var(--half); display: flex; flex-direction: column; gap: 24px; }
-.hero-side img { display: block; }
+.hero .wrap {
+  display: grid; grid-template: "name photo text" / auto 224px minmax(0, 1fr); align-items: end; gap: 24px 36px;
+  padding-top: clamp(40px, 6vw, 80px); padding-bottom: 48px;
+}
+h1 { grid-area: name; width: min-content; font-size: clamp(60px, 9.4vw, 132px); line-height: 0.96; font-weight: 700; letter-spacing: -0.01em; }
+.hero-side { grid-area: text; display: flex; flex-direction: column; gap: 24px; }
+.hero-photo { grid-area: photo; display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: center bottom; }
 .lead { font-size: 21px; line-height: 1.45; }
 .hero-side .muted { font-size: 17px; }
 .hero-side .btn { padding: 0 18px; } /* keeps all three on one row on desktop */
+@media (max-width: 1150px) {
+  .hero .wrap { grid-template: "name name" "photo text" / 200px minmax(0, 1fr); }
+  h1 { width: auto; }
+}
+@media (max-width: 640px) {
+  .hero .wrap { grid-template: "photo" "name" "text" / minmax(0, 1fr); }
+  .hero-photo { width: 128px; aspect-ratio: 1; }
+}
 .yard { display: block; width: 100%; aspect-ratio: 1440 / 400; min-height: 400px; }
 .yard text { font: 600 25px var(--head); }
 .box:hover { opacity: 0.82; }
