@@ -34,10 +34,25 @@ function Box({ x, y, fill, name, ribs, lang, pick }: (typeof BOXES)[number] & { 
   );
 }
 
+// Unlabelled stacks either side of the named ones, so wide or zoomed-out screens stay full.
+// ponytail: 14 columns a side covers about 6600px
+const EXTRA = Array.from({ length: 28 }, (_, i) => {
+  const col = Math.floor(i / 2);
+  const x = i % 2 ? 1552 + col * 186 : -198 - col * 186;
+  return Array.from({ length: [2, 1, 3, 2, 3, 1, 2][(col + i % 2 * 3) % 7] }, (_, level) => ({
+    x, y: 326 - level * 61, name: '', ribs: 18, fill: ['var(--box-dark)', '#1C5A80', '#9DB2BC', 'var(--box-white)'][(i + level * 3) % 4],
+  }));
+}).flat();
+
 function Yard({ pick }: { pick: Pick }) {
   return (
-    <svg className="yard" viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" role="group"
+    <svg className="yard" role="group"
       aria-label="Container yard where each container carries a technology Aditya works with. Language containers open a code sample.">
+      {/* drawn at one fixed scale around the centre; the screen width only decides how much shows */}
+      <svg x="50%" overflow="visible"><g transform="translate(-720)">
+      <m.g initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.8, delay: 0.5 }}>
+        {EXTRA.map((b) => <Box key={`${b.x},${b.y}`} {...b} pick={pick} />)}
+      </m.g>
       {BOXES.map((b) => (
         // stacks land from the ground up, left to right
         <m.g key={`${b.x},${b.y}`} initial={{ opacity: 0, y: -70 }} animate={{ opacity: 1, y: 0 }}
@@ -56,7 +71,8 @@ function Yard({ pick }: { pick: Pick }) {
         <rect x="528" y="24" width="292" height="24" />
         <rect x="544" y="372" width="36" height="12" /><rect x="768" y="372" width="36" height="12" />
       </g>
-      <rect y="384" width="1440" height="16" style={{ fill: 'var(--quay)' }} />
+      <rect x="-3000" y="384" width="7440" height="16" style={{ fill: 'var(--quay)' }} />
+      </g></svg>
     </svg>
   );
 }
