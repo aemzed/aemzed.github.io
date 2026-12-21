@@ -1,6 +1,8 @@
+import { CERTS, EDUCATION, JOBS, SKILLS } from './data';
+
 // Code samples and the terminal's canned commands. Nothing here executes the samples.
 export const SAMPLES = [
-  { id: 'csharp', name: 'C#', file: 'Integrator.cs', out: ['{"id":"TPS-07","status":"IN"}'], code: `// Turn a legacy XML message into JSON
+  { id: 'csharp', name: 'C#', file: 'Integrator.cs', out: ['{"id":"TPS-07","status":"IN"}'], code: `// Integrator System: legacy XML to JSON
 var xml = XElement.Parse(
     "<gate><id>TPS-07</id><status>IN</status></gate>");
 
@@ -10,19 +12,20 @@ var message = new {
 };
 
 Console.WriteLine(JsonSerializer.Serialize(message));` },
-  { id: 'typescript', name: 'TypeScript', file: 'depot.ts', out: ['2 containers in depot'], code: `// Count what is still in the depot
-type Move = { id: string; gate: "IN" | "OUT" };
+  { id: 'typescript', name: 'TypeScript', file: 'stock.ts', out: ['Coffee: 18 left', 'Tea: 9 left'], code: `// POS System for Quipster: stock after sales
+type Sale = { item: string; qty: number };
 
-const moves: Move[] = [
-  { id: "A1", gate: "IN" },
-  { id: "B2", gate: "IN" },
-  { id: "A1", gate: "OUT" },
-  { id: "C3", gate: "IN" },
+const stock: Record<string, number> = { Coffee: 20, Tea: 10 };
+const sales: Sale[] = [
+  { item: "Coffee", qty: 2 },
+  { item: "Tea", qty: 1 },
 ];
-const total = moves.reduce(
-  (n, m) => n + (m.gate === "IN" ? 1 : -1), 0);
-console.log(\`\${total} containers in depot\`);` },
-  { id: 'javascript', name: 'JavaScript', file: 'checkDigit.js', out: ['3'], code: `// ISO 6346 check digit of a container number
+for (const { item, qty } of sales) stock[item] -= qty;
+
+for (const [item, left] of Object.entries(stock)) {
+  console.log(\`\${item}: \${left} left\`);
+}` },
+  { id: 'javascript', name: 'JavaScript', file: 'checkDigit.js', out: ['3'], code: `// Container tracking: ISO 6346 check digit
 const value = (c) => {
   if (c >= "0" && c <= "9") return Number(c);
   const n = c.charCodeAt(0) - 55;
@@ -34,7 +37,8 @@ const checkDigit = (id) =>
 
 console.log(checkDigit("CSQU305438"));` },
   { id: 'php', name: 'PHP', file: 'overtime.php', out: ['Overtime this week: 4 hours'], code: `<?php
-// Hours worked beyond an 8-hour shift
+// Leave, Permission & Overtime System:
+// hours beyond an 8-hour shift
 $shifts = ['Mon' => 9, 'Tue' => 8, 'Wed' => 11];
 
 $overtime = array_sum(array_map(
@@ -43,7 +47,7 @@ $overtime = array_sum(array_map(
 ));
 
 echo "Overtime this week: {$overtime} hours";` },
-  { id: 'dart', name: 'Dart', file: 'fuel_request.dart', out: ['Fuel request: submitted', 'Fuel request: approved', 'Fuel request: delivered'], code: `// Steps of a fuel request
+  { id: 'dart', name: 'Dart', file: 'fuel_request.dart', out: ['Fuel request: submitted', 'Fuel request: approved', 'Fuel request: delivered'], code: `// FUEL Mobile App: steps of a fuel request
 enum Status { submitted, approved, delivered }
 
 void main() {
@@ -51,7 +55,7 @@ void main() {
     print('Fuel request: \${status.name}');
   }
 }` },
-  { id: 'java', name: 'Java', file: 'Cart.java', out: ['Total: Rp 600000'], code: `// Total of a point-of-sale cart
+  { id: 'java', name: 'Java', file: 'Cart.java', out: ['Total: Rp 600000'], code: `// POS App for Bali Travel Startup: cart total
 record Item(String name, int price, int qty) {}
 
 void main() {
@@ -63,7 +67,7 @@ void main() {
       .sum();
   System.out.println("Total: Rp " + total);
 }` },
-  { id: 'sql', name: 'SQL', file: 'containers.sql', out: ['status  | total', 'full    | 2', 'empty   | 1'], code: `-- Containers per status
+  { id: 'sql', name: 'SQL', file: 'containers.sql', out: ['status  | total', 'full    | 2', 'empty   | 1'], code: `-- Container Monitoring System: count per status
 WITH containers (id, status) AS (
   VALUES ('A1', 'full'),
          ('B2', 'empty'),
@@ -77,7 +81,7 @@ ORDER BY total DESC;` }
 // 'c' = command the visitor typed, 'o' = output
 export type Row = ['c' | 'o', string];
 export const INTRO: Row[] = [['o', 'Type a command, or pick one below.']];
-const WORDS = /^(var|new|string|type|const|if|return|fn|echo|enum|void|for|final|in|record|int|String|WITH|AS|VALUES|SELECT|COUNT|FROM|GROUP|ORDER|BY|DESC)$/;
+const WORDS = /^(var|new|string|type|const|if|return|fn|echo|enum|void|for|of|final|in|record|int|String|WITH|AS|VALUES|SELECT|COUNT|FROM|GROUP|ORDER|BY|DESC)$/;
 const TOKEN = /(\/\/.*|--\s.*|<\?php)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)|(\b\d+\b)|(\$?[A-Za-z_]\w*)|(\s+|[^\sA-Za-z_$\d"'`]+|.)/g;
 export const paint = (text: string) => {
   const out: { t: string; c: string }[] = [];
@@ -96,10 +100,19 @@ export const answer = (raw: string): string[] => {
   const [cmd, ...rest] = raw.trim().split(/\s+/);
   const arg = rest.join('').toUpperCase().replace(/[^A-Z0-9]/g, '');
   switch (cmd.toLowerCase()) {
-    case 'help': return ['projects   systems I have built', 'skills     languages and tools', 'contact    how to reach me', 'run php    run a sample by language', 'check CSQU3054383', '           test a container number', 'theme dark or theme light', '           change the colors', 'reset      undo your edits to a file', 'clear      empty the screen'];
-    case 'projects': return ['Pelindo: APBS Reborn, Super Depo,', 'Pelra, IHUB, Integrator, FUEL,', 'FUEL Mobile, PFUEL Migration,', 'PFUEL Mobile, Income Financial', 'Tunas Kreasi: Woogigs, Quipster,', 'POS backoffice, Bali travel POS,', 'loyalty website, Wooblazz CRM', 'Indra Jaya: leave and overtime,', 'container monitoring, gate in/out'];
-    case 'skills': return ['JavaScript, TypeScript, PHP, Java,', 'Dart, C#, SQL', 'Node.js, Laravel, ASP.NET Core,', 'React, Flutter, Docker, AWS, SAP'];
-    case 'contact': return ['adityazunaidi115@gmail.com', 'Surabaya, Indonesia'];
+    case 'help': return ['about           who I am', 'experience      where I have worked', 'projects        systems I have built', 'skills          languages and tools', 'education       degrees', 'certifications  CodinGame and HackerRank', 'contact         how to reach me', 'run php         run a sample by language', 'check CSQU3054383', '                test a container number', 'theme dark or theme light', '                change the colors', 'reset           undo your edits to a file', 'clear           empty the screen'];
+    case 'about': return ['Aditya Maulana Zunaidi, Software Engineer', '5+ years building web and mobile systems across manufacturing, startup and port logistics environments.', 'Strong in backend and integration work, comfortable in legacy codebases.'];
+    case 'experience': return JOBS.flatMap((j) => [j.when, `  ${j.role}, ${j.org}`]);
+    // Key projects as named in the CV
+    case 'projects': return [
+      'Pelindo Solusi Digital', '  Super Depo System', '  Pelra System', '  FUEL System', '  PFUEL .NET Migration', '  APBS Reborn System', '  FUEL Mobile App', '  PFUEL Mobile Redesign', '  IHUB Integration Platform', '  Integrator System', '  Income Financial Application',
+      'PT Tunas Kreasi Digital', '  POS App for Bali Travel Startup', '  POS System for Quipster', '  Customer Loyalty Website', '  Looyal App', '  Wooblazz CRM App',
+      'PT Indra Jaya Swastika', '  Leave, Permission & Overtime System', '  Container Monitoring System', '  Gate In/Out Reporting System',
+    ];
+    case 'skills': return SKILLS.map(([k, v]) => `${k}: ${v}`);
+    case 'education': return EDUCATION.flatMap((e) => [e.title, `  ${e.school}`]);
+    case 'certifications': return CERTS.flatMap((g) => [g.group, ...g.items.map((c) => `  ${c.name}, ${c.when}`)]);
+    case 'contact': return ['adityazunaidi115@gmail.com', '+62 859 3150 4125', 'Surabaya, Indonesia'];
     case 'check': {
       if (!/^[A-Z]{4}\d{7}$/.test(arg)) return ['Use 4 letters and 7 digits,', 'for example: check CSQU3054383'];
       const d = digit(arg.slice(0, 10));

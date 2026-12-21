@@ -93,7 +93,7 @@ export function Editor({ lang, pick, setTheme }: Props) {
       <div className="wrap stack-32">
         <div className="code-head">
           <h2>Pick a language, run the code</h2>
-          <p>Short samples written for this page, based on the kind of problems I work on. Edit them freely. The output is prepared in advance for the original code.</p>
+          <p>Short samples written for this page, based on the projects and work in my CV. Edit them freely. The output is prepared in advance for the original code.</p>
         </div>
         <m.div className="ide" {...reveal()}>
           <div className="files" role="group" aria-label="Files">
@@ -148,7 +148,7 @@ export function Editor({ lang, pick, setTheme }: Props) {
                   enterKeyHint="go" autoComplete="off" autoCapitalize="off" spellCheck={false} />
               </form>
               <div className="quick">
-                {['help', 'projects', 'check CSQU3054383', 'clear'].map((q) => <button key={q} type="button" onClick={() => enter(q)}>{q}</button>)}
+                {['help', 'experience', 'projects', 'skills', 'check CSQU3054383', 'clear'].map((q) => <button key={q} type="button" onClick={() => enter(q)}>{q}</button>)}
               </div>
             </div>
           </div>
