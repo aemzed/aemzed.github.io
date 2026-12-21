@@ -106,7 +106,7 @@ export const answer = (raw: string): string[] => {
     // Key projects as named in the CV
     case 'projects': return [
       'Pelindo Solusi Digital', '  Super Depo System', '  Pelra System', '  FUEL System', '  PFUEL .NET Migration', '  APBS Reborn System', '  FUEL Mobile App', '  PFUEL Mobile Redesign', '  IHUB Integration Platform', '  Integrator System', '  Income Financial Application',
-      'PT Tunas Kreasi Digital', '  POS App for Bali Travel Startup', '  POS System for Quipster', '  Customer Loyalty Website', '  Wooblazz CRM App',
+      'PT Tunas Kreasi Digital', '  POS App for Bali Travel Startup', '  POS System for Quipster', '  Woogigs POS', '  POS Backoffice', '  Customer Loyalty Website', '  Wooblazz CRM App',
       'PT Indra Jaya Swastika', '  Leave, Permission & Overtime System', '  Container Monitoring System', '  Gate In/Out Reporting System',
     ];
     case 'skills': return SKILLS.map(([k, v]) => `${k}: ${v}`);
